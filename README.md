@@ -1,6 +1,6 @@
 # 🤖 LangGraph Agentic AI Platform
 
-A modular, production-ready **Agentic AI** platform built with **LangGraph** and **Streamlit**, showcasing multiple intelligent use cases — from conversational chatbots to autonomous AI news summarization pipelines. Designed to demonstrate real-world agentic architecture, prompt chaining, stateful graph execution, and tool-augmented reasoning.
+A modular, production-ready **Agentic AI** platform built with **LangGraph** and **Streamlit**, showcasing multiple intelligent use cases — from conversational chatbots to autonomous AI news summarization pipelines. Designed to demonstrate real-world agentic architecture, **prompt chaining**, **Chain of Thought (CoT) prompting**, stateful graph execution, and tool-augmented reasoning.
 
 ---
 
@@ -92,6 +92,37 @@ User Input (timeframe: daily / weekly / monthly)
 ```
 
 Each node has a **single responsibility** — enabling independent testing, debugging, and swapping of individual pipeline stages without touching the rest.
+
+---
+
+## 🧩 Chain of Thought (CoT) Prompting
+
+The `summarize_news` node uses **Chain of Thought prompting** to guide the LLM through structured reasoning before producing output. Instead of asking directly for a summary, the prompt breaks the task into explicit mental steps:
+
+```
+Step 1 — Identify the core event:
+         What is the main thing that happened or was announced?
+
+Step 2 — Assess significance:
+         Why does this matter to the AI industry or society?
+
+Step 3 — Convert the date to IST (GMT+5:30) in YYYY-MM-DD format.
+
+Step 4 — Write a single concise sentence combining the event and its significance.
+
+→ Output ONLY the final markdown. No reasoning, no explanations.
+```
+
+### Why CoT here?
+
+| Without CoT | With CoT |
+|---|---|
+| Model jumps straight to output | Model reasons through each article before writing |
+| Dates may be wrong timezone | Explicit IST conversion step reduces errors |
+| Summaries miss the "so what" | Significance step forces relevance in every summary |
+| Model may leak thinking to UI | Explicit "output ONLY markdown" instruction suppresses it |
+
+This is a **Zero-Shot CoT** pattern — no examples are provided; the model is guided purely by structured reasoning instructions in the system prompt.
 
 ---
 
@@ -223,6 +254,7 @@ streamlit run app.py
 |---|---|
 | Stateful graph with shared state | `state/state.py`, `graph/graph_builder.py` |
 | Prompt chaining (3-node pipeline) | `nodes/ai_news_node.py` |
+| Chain of Thought (Zero-Shot CoT) | `nodes/ai_news_node.py` → `summarize_news()` |
 | ReAct tool-use loop | `graph_builder.chatbot_with_tools_build_graph()` |
 | Conditional routing | `tools_condition` (LangGraph prebuilt) |
 | Dependency injection | LLM passed into every node via constructor |

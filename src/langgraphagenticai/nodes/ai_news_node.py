@@ -57,14 +57,19 @@ class AINewsNode:
         news_items = self.state['news_data']
 
         prompt_template = ChatPromptTemplate.from_messages([
-            ("system", """Summarize AI news articles into markdown format. For each item include:
-            - Date in **YYYY-MM-DD** format in IST timezone
-            - Concise sentences summary from latest news
-            - Sort news by date wise (latest first)
-            - Source URL as link
-            Use format:
-            ### [Date]
-            - [Summary](URL)"""),
+            ("system", """You are an AI news analyst. For each article provided, follow these reasoning steps before writing the summary:
+
+            Step 1 - Identify the core event: What is the main thing that happened or was announced?
+            Step 2 - Assess significance: Why does this matter to the AI industry or society?
+            Step 3 - Convert the date to IST (GMT+5:30) in YYYY-MM-DD format.
+            Step 4 - Write a single concise sentence combining the event and its significance.
+
+            After reasoning through all articles, output ONLY the final markdown — no reasoning, no explanations.
+            Sort entries by date (latest first).
+
+            Use this exact format:
+            ### YYYY-MM-DD
+            - [One sentence summary](URL)"""),
             ("user", "Articles:\n{articles}")
         ])
 
